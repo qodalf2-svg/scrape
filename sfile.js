@@ -283,13 +283,77 @@ export async function getDetail(urlOrId, { resolveDirect = true } = {}) {
   };
 }
 
+function formatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let v = n;
+  let i = -1;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i += 1;
+  }
+  return `${v.toFixed(2)} ${units[i]}`;
+}
+
+export async function downloadFile(urlOrId, { maxBytes = 100 * 1024 * 1024, saveTo = null, cookie = '' } = {}) {
+  _verifyWm();
+  const info = await getDetail(urlOrId, { resolveDirect: true });
+  if (!info.directDownloadUrl) {
+    throw new Error('Link download Sfile tidak ditemukan di halaman file.');
+  }
+
+  const finalCookie = mergeCookies(info.session?.cookie || '', cookie ? [cookie] : []);
+  const res = await http.get(info.directDownloadUrl, {
+    responseType: 'arraybuffer',
+    maxRedirects: 0,
+    maxContentLength: maxBytes || Infinity,
+    validateStatus: () => true,
+    headers: {
+      Referer: info.session?.referer || info.downloadPageUrl || info.url,
+      Cookie: finalCookie
+    }
+  });
+
+  const contentType = String(res.headers['content-type'] || info.mimeType || 'application/octet-stream');
+  const buffer = Buffer.from(res.data || []);
+
+  if (res.status >= 300 || contentType.includes('text/html') || !buffer.length) {
+    throw new Error(
+      `Sfile mengarahkan ulang download (HTTP ${res.status}, butuh sesi browser/safelink). Buka manual: ${info.downloadPageUrl || info.url}`
+    );
+  }
+
+  const filename = info.name || `${info.id}.bin`;
+  let savedTo = null;
+  if (saveTo) {
+    const outPath = fs.existsSync(saveTo) && fs.statSync(saveTo).isDirectory()
+      ? path.join(saveTo, filename)
+      : path.resolve(saveTo);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, buffer);
+    savedTo = outPath;
+  }
+
+  return {
+    info,
+    filename,
+    contentType,
+    size: buffer.length,
+    sizeFormatted: formatBytes(buffer.length),
+    buffer,
+    savedTo
+  };
+}
+
 export default {
   meta,
   normalizeSfileUrl,
   searchSfile,
   getLatest,
   getTrending,
-  getDetail
+  getDetail,
+  downloadFile
 };
 
 const isDirectRun =
@@ -300,6 +364,11 @@ if (isDirectRun) {
   const arg = rest.join(' ').trim();
 
   (async () => {
+    if (cmd === 'dl' || cmd === 'download') {
+      const r = await downloadFile(rest[0] || '', { saveTo: rest[1] || '.' });
+      console.log(JSON.stringify({ filename: r.filename, size: r.sizeFormatted, contentType: r.contentType, savedTo: r.savedTo }, null, 2));
+      return;
+    }
     let result;
     if (cmd === 'search') result = await searchSfile(arg || 'config');
     else if (cmd === 'trending' || cmd === 'trends') result = await getTrending();

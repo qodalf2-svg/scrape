@@ -267,11 +267,104 @@ export async function getNote(urlOrId) {
   };
 }
 
+function formatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let v = n;
+  let i = -1;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i += 1;
+  }
+  return `${v.toFixed(2)} ${units[i]}`;
+}
+
+export async function downloadMedia(urlOrId, { index = 0, preferOrigin = true, maxBytes = 100 * 1024 * 1024, saveTo = null } = {}) {
+  _verifyWm();
+  const info = await getNote(urlOrId);
+  const candidates = [];
+  let mediaType = 'image';
+
+  if (info.type === 'video' || info.originVideoUrl || info.videos.length) {
+    mediaType = 'video';
+    if (preferOrigin && info.originVideoUrl) candidates.push(info.originVideoUrl);
+    for (const v of info.videos) {
+      if (v.url) candidates.push(v.url);
+    }
+    if (!preferOrigin && info.originVideoUrl) candidates.push(info.originVideoUrl);
+  } else {
+    const img = info.images[index] || info.images[0];
+    if (img?.url) candidates.push(img.url);
+  }
+
+  if (!candidates.length) {
+    throw new Error('Tidak ada media (video/foto) yang bisa diunduh pada note RedNote ini.');
+  }
+
+  let res = null;
+  let lastErr = null;
+  let chosenUrl = null;
+  for (const mediaUrl of candidates) {
+    try {
+      const r = await http.get(mediaUrl, {
+        responseType: 'arraybuffer',
+        maxContentLength: maxBytes || Infinity,
+        headers: { Referer: `${BASE_URL}/` }
+      });
+      if (r.status === 200 && r.data?.byteLength > 0) {
+        res = r;
+        chosenUrl = mediaUrl;
+        break;
+      }
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+
+  if (!res) {
+    throw new Error(lastErr?.message || 'Gagal mengunduh media RedNote.');
+  }
+
+  const buffer = Buffer.from(res.data);
+  const contentType = String(res.headers['content-type'] || (mediaType === 'video' ? 'video/mp4' : 'image/jpeg'));
+  const ext = mediaType === 'video'
+    ? 'mp4'
+    : (contentType.includes('webp') ? 'webp' : contentType.includes('png') ? 'png' : 'jpg');
+  const filename = `rednote_${info.noteId}${mediaType === 'image' ? `_${index}` : ''}.${ext}`;
+
+  let savedTo = null;
+  if (saveTo) {
+    const outPath = fs.existsSync(saveTo) && fs.statSync(saveTo).isDirectory()
+      ? path.join(saveTo, filename)
+      : path.resolve(saveTo);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, buffer);
+    savedTo = outPath;
+  }
+
+  return {
+    info,
+    mediaType,
+    sourceUrl: chosenUrl,
+    filename,
+    contentType,
+    size: buffer.length,
+    sizeFormatted: formatBytes(buffer.length),
+    buffer,
+    savedTo
+  };
+}
+
+export const downloadFile = downloadMedia;
+
 export default {
   meta,
   resolveNoteUrl,
   getExplore,
-  getNote
+  getNote,
+  downloadMedia,
+  downloadFile
 };
 
 const isDirectRun =
@@ -282,6 +375,11 @@ if (isDirectRun) {
   const arg = rest.join(' ').trim();
 
   (async () => {
+    if (cmd === 'dl' || cmd === 'download') {
+      const r = await downloadMedia(rest[0] || '', { saveTo: rest[1] || '.' });
+      console.log(JSON.stringify({ mediaType: r.mediaType, filename: r.filename, size: r.sizeFormatted, contentType: r.contentType, savedTo: r.savedTo }, null, 2));
+      return;
+    }
     let result;
     if (cmd === 'note' || cmd === 'detail' || /^https?:\/\//i.test(cmd) || /^[0-9a-f]{24}$/i.test(cmd)) {
       result = await getNote(cmd === 'note' || cmd === 'detail' ? arg : cmd);

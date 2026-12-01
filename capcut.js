@@ -308,12 +308,68 @@ export async function getDetail(urlOrId) {
   };
 }
 
+function formatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let v = n;
+  let i = -1;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i += 1;
+  }
+  return `${v.toFixed(2)} ${units[i]}`;
+}
+
+export async function downloadVideo(urlOrId, { maxBytes = 100 * 1024 * 1024, saveTo = null } = {}) {
+  _verifyWm();
+  const info = await getDetail(urlOrId);
+  if (!info.videoUrl) {
+    throw new Error('Video preview URL tidak ditemukan pada template CapCut ini.');
+  }
+
+  const res = await http.get(info.videoUrl, {
+    responseType: 'arraybuffer',
+    maxContentLength: maxBytes || Infinity,
+    headers: { Referer: `${BASE_URL}/` }
+  });
+
+  const buffer = Buffer.from(res.data);
+  const contentType = String(res.headers['content-type'] || 'video/mp4');
+  const safeTitle = (info.title || `capcut-${info.templateId}`).replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 60);
+  const filename = `${safeTitle || `capcut_${info.templateId}`}.mp4`;
+
+  let savedTo = null;
+  if (saveTo) {
+    const outPath = fs.existsSync(saveTo) && fs.statSync(saveTo).isDirectory()
+      ? path.join(saveTo, filename)
+      : path.resolve(saveTo);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, buffer);
+    savedTo = outPath;
+  }
+
+  return {
+    info,
+    filename,
+    contentType,
+    size: buffer.length,
+    sizeFormatted: formatBytes(buffer.length),
+    buffer,
+    savedTo
+  };
+}
+
+export const downloadFile = downloadVideo;
+
 export default {
   meta,
   resolveTemplateId,
   getTrending,
   searchTemplates,
-  getDetail
+  getDetail,
+  downloadVideo,
+  downloadFile
 };
 
 const isDirectRun =
@@ -324,6 +380,11 @@ if (isDirectRun) {
   const arg = rest.join(' ').trim();
 
   (async () => {
+    if (cmd === 'dl' || cmd === 'download') {
+      const r = await downloadVideo(rest[0] || '', { saveTo: rest[1] || '.' });
+      console.log(JSON.stringify({ filename: r.filename, size: r.sizeFormatted, contentType: r.contentType, savedTo: r.savedTo }, null, 2));
+      return;
+    }
     let result;
     if (cmd === 'detail' || /^\d{10,24}$/.test(cmd) || /^https?:\/\//i.test(cmd)) {
       result = await getDetail(cmd === 'detail' ? arg : cmd);

@@ -323,12 +323,60 @@ export async function resolve(urlOrKey, opts = {}) {
   return getFileDetail(parsed.key);
 }
 
+export async function downloadFile(urlOrKey, { maxBytes = 100 * 1024 * 1024, saveTo = null } = {}) {
+  _verifyWm();
+  const info = await getFileDetail(urlOrKey);
+  if (!info.directDownloadUrl) {
+    throw new Error('Direct download URL MediaFire tidak ditemukan.');
+  }
+  if (maxBytes && info.sizeBytes && info.sizeBytes > maxBytes) {
+    throw new Error(`Ukuran file (${info.sizeFormatted}) melebihi batas maxBytes (${formatBytes(maxBytes)}).`);
+  }
+
+  const res = await http.get(info.directDownloadUrl, {
+    responseType: 'arraybuffer',
+    maxContentLength: maxBytes || Infinity,
+    headers: { Referer: info.pageUrl }
+  });
+
+  const contentType = String(res.headers['content-type'] || info.mimeType || 'application/octet-stream');
+  const buffer = Buffer.from(res.data);
+
+  if (contentType.includes('text/html') && !/\.html?$/i.test(info.filename || '')) {
+    throw new Error('Server MediaFire mengembalikan halaman HTML, bukan file binary.');
+  }
+
+  const dispMatch = String(res.headers['content-disposition'] || '').match(/filename\*?=(?:UTF-8'')?["']?([^"';\n]+)/i);
+  const filename = dispMatch ? decodeURIComponent(dispMatch[1].trim()) : (info.filename || `${info.quickKey}.bin`);
+
+  let savedTo = null;
+  if (saveTo) {
+    const outPath = fs.existsSync(saveTo) && fs.statSync(saveTo).isDirectory()
+      ? path.join(saveTo, filename)
+      : path.resolve(saveTo);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, buffer);
+    savedTo = outPath;
+  }
+
+  return {
+    info,
+    filename,
+    contentType,
+    size: buffer.length,
+    sizeFormatted: formatBytes(buffer.length),
+    buffer,
+    savedTo
+  };
+}
+
 export default {
   meta,
   parseMediafireUrl,
   getFileDetail,
   getFolder,
-  resolve
+  resolve,
+  downloadFile
 };
 
 const isDirectRun =
@@ -336,17 +384,23 @@ const isDirectRun =
 
 if (isDirectRun) {
   const [cmd = 'resolve', ...rest] = process.argv.slice(2);
-  const target = rest.join(' ').trim();
+  const target = rest[0] || '';
+  const outArg = rest[1] || '';
 
   (async () => {
     if (!target && !/^https?:\/\//i.test(cmd)) {
-      console.log('Pemakaian: node scrape/mediafire.js <resolve|file|folder> <url_atau_key>');
+      console.log('Pemakaian: node scrape/mediafire.js <resolve|file|folder|dl> <url_atau_key> [output_file]');
+      return;
+    }
+    if (cmd === 'dl' || cmd === 'download') {
+      const r = await downloadFile(target, { saveTo: outArg || '.' });
+      console.log(JSON.stringify({ filename: r.filename, size: r.sizeFormatted, contentType: r.contentType, savedTo: r.savedTo }, null, 2));
       return;
     }
     let result;
-    if (cmd === 'file') result = await getFileDetail(target);
-    else if (cmd === 'folder') result = await getFolder(target);
-    else result = await resolve(cmd === 'resolve' ? target : cmd);
+    if (cmd === 'file') result = await getFileDetail(rest.join(' ').trim());
+    else if (cmd === 'folder') result = await getFolder(rest.join(' ').trim());
+    else result = await resolve(cmd === 'resolve' ? rest.join(' ').trim() : cmd);
     console.log(JSON.stringify(result, null, 2));
   })().catch((err) => {
     console.error('[mediafire]', err?.message || err);

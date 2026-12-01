@@ -484,6 +484,87 @@ export async function resolve(urlOrId, opts = {}) {
   throw new Error('URL atau ID Bilibili tidak dikenali (mendukung bilibili.tv, bilibili.com, b23.tv, BV/AID).');
 }
 
+function formatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let v = n;
+  let i = -1;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i += 1;
+  }
+  return `${v.toFixed(2)} ${units[i]}`;
+}
+
+export async function downloadVideo(urlOrId, { quality = 64, maxBytes = 150 * 1024 * 1024, includeAudio = false, saveTo = null } = {}) {
+  _verifyWm();
+  const info = await resolve(urlOrId, { quality });
+
+  let videoUrl = null;
+  let audioUrl = null;
+  let ext = 'mp4';
+
+  if (info.region === 'cn') {
+    videoUrl = info.directMp4Url || info.streams?.[0]?.url || null;
+  } else {
+    const picked = info.videoStreams?.[0];
+    videoUrl = picked?.url || null;
+    audioUrl = info.audioStreams?.[0]?.url || null;
+    ext = picked?.url?.includes('.m4s') ? 'm4s' : 'mp4';
+  }
+
+  if (!videoUrl) {
+    throw new Error('Stream video Bilibili tidak tersedia untuk diunduh.');
+  }
+
+  const headers = { Referer: info.referer || (info.region === 'cn' ? `${CN_WEB}/` : `${TV_WEB}/`) };
+  const res = await http.get(videoUrl, {
+    responseType: 'arraybuffer',
+    maxContentLength: maxBytes || Infinity,
+    headers
+  });
+
+  const buffer = Buffer.from(res.data);
+  const contentType = String(res.headers['content-type'] || 'video/mp4');
+  const idTag = info.bvid || info.aid || 'video';
+  const filename = `bilibili_${idTag}.${ext}`;
+
+  let audioBuffer = null;
+  if (includeAudio && audioUrl) {
+    const aRes = await http.get(audioUrl, {
+      responseType: 'arraybuffer',
+      maxContentLength: maxBytes || Infinity,
+      headers
+    });
+    audioBuffer = Buffer.from(aRes.data);
+  }
+
+  let savedTo = null;
+  if (saveTo) {
+    const outPath = fs.existsSync(saveTo) && fs.statSync(saveTo).isDirectory()
+      ? path.join(saveTo, filename)
+      : path.resolve(saveTo);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, buffer);
+    savedTo = outPath;
+  }
+
+  return {
+    info,
+    region: info.region,
+    filename,
+    contentType,
+    size: buffer.length,
+    sizeFormatted: formatBytes(buffer.length),
+    buffer,
+    audioBuffer,
+    savedTo
+  };
+}
+
+export const downloadFile = downloadVideo;
+
 export default {
   meta,
   searchGlobal,
@@ -491,7 +572,9 @@ export default {
   getPopularCN,
   searchCN,
   getDetailCN,
-  resolve
+  resolve,
+  downloadVideo,
+  downloadFile
 };
 
 const isDirectRun =
@@ -502,6 +585,11 @@ if (isDirectRun) {
   const arg = rest.join(' ').trim();
 
   (async () => {
+    if (cmd === 'dl' || cmd === 'download') {
+      const r = await downloadVideo(rest[0] || '', { saveTo: rest[1] || '.' });
+      console.log(JSON.stringify({ region: r.region, filename: r.filename, size: r.sizeFormatted, contentType: r.contentType, savedTo: r.savedTo }, null, 2));
+      return;
+    }
     let result;
     if (cmd === 'search') result = await searchGlobal(arg || 'naruto');
     else if (cmd === 'search-cn') result = await searchCN(arg || 'genshin');

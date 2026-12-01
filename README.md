@@ -19,18 +19,18 @@ npm install
 
 | File | Nama | Deskripsi | Fungsi Utama |
 | --- | --- | --- | --- |
-| `bilibili.js` | `bilibili` | Bilibili Global/Bstation (`bilibili.tv`) & CN (`bilibili.com`/`b23.tv`): search, popular, detail, subtitle, direct stream | `searchGlobal`, `getGlobalVideo`, `getPopularCN`, `searchCN`, `getDetailCN`, `resolve` |
-| `capcut.js` | `capcut` | CapCut Template: trending, search/filter, shortlink resolver, & video preview tanpa watermark | `resolveTemplateId`, `getTrending`, `searchTemplates`, `getDetail` |
+| `bilibili.js` | `bilibili` | Bilibili Global/Bstation (`bilibili.tv`) & CN (`bilibili.com`/`b23.tv`): search, popular, detail, subtitle, direct stream & download | `searchGlobal`, `getGlobalVideo`, `getPopularCN`, `searchCN`, `getDetailCN`, `resolve`, `downloadVideo`, `downloadFile` |
+| `capcut.js` | `capcut` | CapCut Template: trending, search/filter, shortlink resolver, & download video preview tanpa watermark | `resolveTemplateId`, `getTrending`, `searchTemplates`, `getDetail`, `downloadVideo`, `downloadFile` |
 | `doujindesu.js` | `doujindesu` | Rilisan terbaru, populer, pencarian, genre, detail, & baca chapter (`doujin.desu.xxx`) | `getLatest`, `getPopular`, `searchDoujindesu`, `getGenres`, `getByGenre`, `getDetail`, `getChapter` |
 | `gsearch.js` | `gsearch` | Pencarian web (Bing RSS), berita Google News, Google Suggest, & Google Trends harian | `searchWeb`, `searchNews`, `getHeadlines`, `getSuggestions`, `getTrends`, `searchAll` |
-| `krakenfiles.js` | `krakenfiles` | Metadata file Krakenfiles & resolver direct CDN download URL | `parseKrakenUrl`, `getDetail`, `getDownload` |
-| `mediafire.js` | `mediafire` | Info file + direct download link & listing folder publik MediaFire API v1.5 | `parseMediafireUrl`, `getFileDetail`, `getFolder`, `resolve` |
+| `krakenfiles.js` | `krakenfiles` | Metadata file Krakenfiles, resolver direct CDN URL, & download langsung | `parseKrakenUrl`, `getDetail`, `getDownload`, `downloadFile` |
+| `mediafire.js` | `mediafire` | Info file + direct download + listing folder publik MediaFire API v1.5 | `parseMediafireUrl`, `getFileDetail`, `getFolder`, `resolve`, `downloadFile` |
 | `nekopoi.js` | `nekopoi` | Rilisan terbaru, pencarian, detail (stream & download), & random (`nekopoi.care`) | `getLatest`, `searchNekopoi`, `parseDetailHtml`, `getDetail`, `getRandom` |
 | `njav.js` | `njav` | Video terbaru, kategori, pencarian, detail (stream & preview), & random (`njav.com`) | `getList`, `getLatest`, `searchNjav`, `getRandomList`, `getDetail`, `getRandom` |
 | `pixeldrain.js` | `pixeldrain` | Info file, album/list, direct download, thumbnail, & upload opsional (`pixeldrain.com`) | `parsePixeldrainUrl`, `getFileInfo`, `getList`, `resolve`, `downloadFile`, `uploadFile` |
 | `pornhub.js` | `pornhub` | Video hot, terbaru, top, pencarian, detail (MP4/HLS), & random (`pornhub.com`) | `getVideos`, `getLatest`, `searchPornhub`, `getDetail`, `getRandom` |
-| `rednote.js` | `rednote` | RedNote / Xiaohongshu: explore feed, resolver `xhslink.com`, foto HD & video tanpa watermark | `resolveNoteUrl`, `getExplore`, `getNote` |
-| `sfile.js` | `sfile` | Sfile (`sfile.co`/`sfile.mobi`): search, latest, trending, detail SHA-256, & direct download resolver | `normalizeSfileUrl`, `searchSfile`, `getLatest`, `getTrending`, `getDetail` |
+| `rednote.js` | `rednote` | RedNote / Xiaohongshu: explore feed, resolver `xhslink.com`, download foto HD & video tanpa watermark | `resolveNoteUrl`, `getExplore`, `getNote`, `downloadMedia`, `downloadFile` |
+| `sfile.js` | `sfile` | Sfile (`sfile.co`/`sfile.mobi`): search, latest, trending, detail SHA-256, & download resolver | `normalizeSfileUrl`, `searchSfile`, `getLatest`, `getTrending`, `getDetail`, `downloadFile` |
 | `webtoon.js` | `webtoon` | Jadwal originals, ranking populer/trending, genre, pencarian, detail, & baca episode (`webtoons.com`) | `getOriginals`, `getRanking`, `getPopular`, `getTrending`, `getGenres`, `getByGenre`, `searchWebtoon`, `getDetail`, `getEpisode`, `fetchImageBuffer` |
 | `xhamster.js` | `xhamster` | Video trending, terbaru, best, kategori, pencarian, detail (MP4/HLS), & random (`xhamster.com`) | `getVideos`, `getTrending`, `getLatest`, `getBest`, `searchXhamster`, `getDetail`, `getRandom` |
 | `xnxx.js` | `xnxx` | Video best, hits, pilihan hari ini, pencarian, tag, detail (MP4/HLS), & random (`xnxx.com`) | `getVideos`, `getBest`, `getHits`, `searchXnxx`, `getDetail`, `getRandom` |

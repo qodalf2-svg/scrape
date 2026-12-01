@@ -192,7 +192,7 @@ export async function resolve(idOrUrl) {
   return { type: 'file', ...info };
 }
 
-export async function downloadFile(idOrUrl, { maxBytes = 100 * 1024 * 1024 } = {}) {
+export async function downloadFile(idOrUrl, { maxBytes = 100 * 1024 * 1024, saveTo = null } = {}) {
   _verifyWm();
   const info = await getFileInfo(idOrUrl);
   if (!info.canDownload) {
@@ -207,12 +207,26 @@ export async function downloadFile(idOrUrl, { maxBytes = 100 * 1024 * 1024 } = {
     maxContentLength: maxBytes || Infinity
   });
 
+  const buffer = Buffer.from(res.data);
+  const filename = info.name || `${info.id}.bin`;
+  let savedTo = null;
+  if (saveTo) {
+    const outPath = fs.existsSync(saveTo) && fs.statSync(saveTo).isDirectory()
+      ? path.join(saveTo, filename)
+      : path.resolve(saveTo);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, buffer);
+    savedTo = outPath;
+  }
+
   return {
     info,
-    filename: info.name || `${info.id}.bin`,
+    filename,
     contentType: res.headers['content-type'] || info.mimeType,
-    size: res.data.byteLength,
-    buffer: Buffer.from(res.data)
+    size: buffer.length,
+    sizeFormatted: formatBytes(buffer.length),
+    buffer,
+    savedTo
   };
 }
 
@@ -264,17 +278,28 @@ const isDirectRun =
 
 if (isDirectRun) {
   const [cmd = 'resolve', ...rest] = process.argv.slice(2);
-  const target = rest.join(' ').trim();
+  const target = rest[0] || '';
+  const outArg = rest[1] || '';
 
   (async () => {
-    if (!target) {
-      console.log('Pemakaian: node scrape/pixeldrain.js <resolve|info|list> <url_atau_id>');
+    if (!target && cmd !== 'resolve') {
+      console.log('Pemakaian: node scrape/pixeldrain.js <resolve|info|list|dl> <url_atau_id> [output_file]');
+      return;
+    }
+    if (cmd === 'dl' || cmd === 'download') {
+      const r = await downloadFile(target, { saveTo: outArg || '.' });
+      console.log(JSON.stringify({ filename: r.filename, size: r.sizeFormatted, contentType: r.contentType, savedTo: r.savedTo }, null, 2));
+      return;
+    }
+    const fullTarget = rest.join(' ').trim();
+    if (!fullTarget) {
+      console.log('Pemakaian: node scrape/pixeldrain.js <resolve|info|list|dl> <url_atau_id> [output_file]');
       return;
     }
     let result;
-    if (cmd === 'info') result = await getFileInfo(target);
-    else if (cmd === 'list') result = await getList(target);
-    else result = await resolve(cmd === 'resolve' ? target : [cmd, target].join(' ').trim());
+    if (cmd === 'info') result = await getFileInfo(fullTarget);
+    else if (cmd === 'list') result = await getList(fullTarget);
+    else result = await resolve(cmd === 'resolve' ? fullTarget : [cmd, fullTarget].join(' ').trim());
     console.log(JSON.stringify(result, null, 2));
   })().catch((err) => {
     console.error('[pixeldrain]', err?.message || err);

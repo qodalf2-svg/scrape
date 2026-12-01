@@ -209,11 +209,64 @@ export async function getDownload(urlOrHash) {
   };
 }
 
+function formatBytes(bytes) {
+  const n = Number(bytes) || 0;
+  if (n < 1024) return `${n} B`;
+  const units = ['KB', 'MB', 'GB', 'TB'];
+  let v = n;
+  let i = -1;
+  while (v >= 1024 && i < units.length - 1) {
+    v /= 1024;
+    i += 1;
+  }
+  return `${v.toFixed(2)} ${units[i]}`;
+}
+
+export async function downloadFile(urlOrHash, { maxBytes = 100 * 1024 * 1024, saveTo = null } = {}) {
+  _verifyWm();
+  const info = await getDownload(urlOrHash);
+  if (!info.directDownloadUrl) {
+    throw new Error('Direct download URL Krakenfiles tidak ditemukan.');
+  }
+
+  const res = await http.get(info.directDownloadUrl, {
+    responseType: 'arraybuffer',
+    maxContentLength: maxBytes || Infinity,
+    headers: { Referer: info.url }
+  });
+
+  const buffer = Buffer.from(res.data);
+  const contentType = String(res.headers['content-type'] || 'application/octet-stream');
+  const dispMatch = String(res.headers['content-disposition'] || '').match(/filename\*?=(?:UTF-8'')?["']?([^"';\n]+)/i);
+  const filename = dispMatch ? decodeURIComponent(dispMatch[1].trim()) : (info.title || `${info.hash}.bin`);
+
+  let savedTo = null;
+  if (saveTo) {
+    const outPath = fs.existsSync(saveTo) && fs.statSync(saveTo).isDirectory()
+      ? path.join(saveTo, filename)
+      : path.resolve(saveTo);
+    fs.mkdirSync(path.dirname(outPath), { recursive: true });
+    fs.writeFileSync(outPath, buffer);
+    savedTo = outPath;
+  }
+
+  return {
+    info,
+    filename,
+    contentType,
+    size: buffer.length,
+    sizeFormatted: formatBytes(buffer.length),
+    buffer,
+    savedTo
+  };
+}
+
 export default {
   meta,
   parseKrakenUrl,
   getDetail,
-  getDownload
+  getDownload,
+  downloadFile
 };
 
 const isDirectRun =
@@ -221,19 +274,25 @@ const isDirectRun =
 
 if (isDirectRun) {
   const [cmd = 'download', ...rest] = process.argv.slice(2);
-  const target = rest.join(' ').trim();
+  const target = rest[0] || '';
+  const outArg = rest[1] || '';
 
   (async () => {
     if (!target && !/^https?:\/\//i.test(cmd)) {
-      console.log('Pemakaian: node scrape/krakenfiles.js <download|detail> <url_atau_hash>');
+      console.log('Pemakaian: node scrape/krakenfiles.js <download|detail|dl> <url_atau_hash> [output_file]');
+      return;
+    }
+    if (cmd === 'dl') {
+      const r = await downloadFile(target, { saveTo: outArg || '.' });
+      console.log(JSON.stringify({ filename: r.filename, size: r.sizeFormatted, contentType: r.contentType, savedTo: r.savedTo }, null, 2));
       return;
     }
     let result;
     if (cmd === 'detail') {
-      result = await getDetail(target);
+      result = await getDetail(rest.join(' ').trim());
       delete result._internal;
     } else {
-      result = await getDownload(cmd === 'download' ? target : cmd);
+      result = await getDownload(cmd === 'download' ? rest.join(' ').trim() : cmd);
     }
     console.log(JSON.stringify(result, null, 2));
   })().catch((err) => {
