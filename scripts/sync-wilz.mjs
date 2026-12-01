@@ -23,7 +23,20 @@ const TITLE_OVERRIDES = {
   krakenfiles: 'Krakenfiles',
   capcut: 'CapCut Template',
   rednote: 'RedNote (Xiaohongshu)',
-  bilibili: 'Bilibili (Global & CN)'
+  bilibili: 'Bilibili (Global & CN)',
+  roblox: 'Roblox Profile & Gamepass',
+  steam: 'Steam Store & Player Tracker',
+  epicgames: 'Epic Games Free Games',
+  minecraft: 'Minecraft Server & Skin',
+  enka: 'Enka.Network (Genshin & HSR)',
+  mlbb: 'MLBB Meta, Counter & Cek ID',
+  valorant: 'Valorant Agents, Weapons & Skins',
+  dota2: 'Dota 2 Meta & Match Tracker',
+  chess: 'Chess.com & Lichess Tracker',
+  cheapshark: 'CheapShark Game Deals',
+  freetogame: 'FreeToGame Catalog',
+  modrinth: 'Modrinth Minecraft Mods',
+  speedrun: 'Speedrun.com World Records'
 };
 
 function loadApiKey() {
