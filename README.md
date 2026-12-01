@@ -20,6 +20,7 @@ npm install
 | File | Nama | Deskripsi | Fungsi Utama |
 | --- | --- | --- | --- |
 | `doujindesu.js` | `doujindesu` | Rilisan terbaru, populer, pencarian, genre, detail, & baca chapter (`doujin.desu.xxx`) | `getLatest`, `getPopular`, `searchDoujindesu`, `getGenres`, `getByGenre`, `getDetail`, `getChapter` |
+| `gsearch.js` | `gsearch` | Pencarian web (Bing RSS), berita Google News, Google Suggest, & Google Trends harian | `searchWeb`, `searchNews`, `getHeadlines`, `getSuggestions`, `getTrends`, `searchAll` |
 | `nekopoi.js` | `nekopoi` | Rilisan terbaru, pencarian, detail (stream & download), & random (`nekopoi.care`) | `getLatest`, `searchNekopoi`, `parseDetailHtml`, `getDetail`, `getRandom` |
 | `njav.js` | `njav` | Video terbaru, kategori, pencarian, detail (stream & preview), & random (`njav.com`) | `getList`, `getLatest`, `searchNjav`, `getRandomList`, `getDetail`, `getRandom` |
 | `pornhub.js` | `pornhub` | Video hot, terbaru, top, pencarian, detail (MP4/HLS), & random (`pornhub.com`) | `getVideos`, `getLatest`, `searchPornhub`, `getDetail`, `getRandom` |

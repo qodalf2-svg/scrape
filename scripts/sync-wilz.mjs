@@ -13,7 +13,8 @@ const TITLE_OVERRIDES = {
   doujindesu: 'Doujindesu Scraper',
   nekopoi: 'Nekopoi Scraper',
   pornhub: 'Pornhub Scraper',
-  webtoon: 'Webtoon Scraper'
+  webtoon: 'Webtoon Scraper',
+  gsearch: 'Google & Web Search Scraper'
 };
 
 function loadApiKey() {
