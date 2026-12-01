@@ -9,12 +9,21 @@ const API_BASE = (process.env.WILZ_API_BASE || 'https://code.wilz.eu.cc').replac
 const DEFAULT_KEY_PATH = '/home/container/.tokens/wilz-api-key';
 
 const TITLE_OVERRIDES = {
-  njav: 'NJAV Scraper',
-  doujindesu: 'Doujindesu Scraper',
-  nekopoi: 'Nekopoi Scraper',
-  pornhub: 'Pornhub Scraper',
-  webtoon: 'Webtoon Scraper',
-  gsearch: 'Google & Web Search Scraper'
+  njav: 'NJAV',
+  doujindesu: 'Doujindesu',
+  nekopoi: 'Nekopoi',
+  pornhub: 'Pornhub',
+  webtoon: 'Webtoon',
+  gsearch: 'Google & Web Search',
+  xnxx: 'XNXX',
+  xhamster: 'xHamster',
+  pixeldrain: 'Pixeldrain',
+  sfile: 'Sfile',
+  mediafire: 'MediaFire',
+  krakenfiles: 'Krakenfiles',
+  capcut: 'CapCut Template',
+  rednote: 'RedNote (Xiaohongshu)',
+  bilibili: 'Bilibili (Global & CN)'
 };
 
 function loadApiKey() {
@@ -62,7 +71,7 @@ function formatTitle(name) {
     .filter(Boolean)
     .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
-  return `${pretty || 'Standalone'} Scraper`;
+  return pretty || 'Standalone';
 }
 
 async function apiRequest(apiKey, method, endpoint, body) {
