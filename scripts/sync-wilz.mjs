@@ -36,7 +36,8 @@ const TITLE_OVERRIDES = {
   cheapshark: 'CheapShark Game Deals',
   freetogame: 'FreeToGame Catalog',
   modrinth: 'Modrinth Minecraft Mods',
-  speedrun: 'Speedrun.com World Records'
+  speedrun: 'Speedrun.com World Records',
+  qris: 'QRIS Statis ke Dinamis'
 };
 
 function loadApiKey() {

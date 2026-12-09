@@ -38,6 +38,7 @@ npm install
 | `njav.js` | `njav` | Video terbaru, kategori, pencarian, detail (stream & preview), & random (`njav.com`) | `getList`, `getLatest`, `searchNjav`, `getRandomList`, `getDetail`, `getRandom` |
 | `pixeldrain.js` | `pixeldrain` | Info file, album/list, direct download, thumbnail, & upload opsional (`pixeldrain.com`) | `parsePixeldrainUrl`, `getFileInfo`, `getList`, `resolve`, `downloadFile`, `uploadFile` |
 | `pornhub.js` | `pornhub` | Video hot, terbaru, top, pencarian, detail (MP4/HLS), & random (`pornhub.com`) | `getVideos`, `getLatest`, `searchPornhub`, `getDetail`, `getRandom` |
+| `qris.js` | `qris` | Converter & parser QRIS statis ke dinamis (EMVCo + CRC16): baca foto QRIS, injeksi nominal & biaya admin rupiah/persen, serta render kartu QRIS dinamis | `parseQris`, `convertToDynamic`, `readQrisImage`, `generateQrImage`, `renderQrisCardSvg`, `renderQrisCardPng`, `createDynamicQris` |
 | `rednote.js` | `rednote` | RedNote / Xiaohongshu: explore feed, resolver `xhslink.com`, download foto HD & video tanpa watermark | `resolveNoteUrl`, `getExplore`, `getNote`, `downloadMedia`, `downloadFile` |
 | `roblox.js` | `roblox` | Tracker Roblox: profil user, status online, followers, grup, game, daftar gamepass, & download avatar PNG | `searchUsers`, `getUserAvatars`, `getUserProfile`, `getUserGames`, `getGameDetail`, `getGamePasses`, `downloadAvatar` |
 | `sfile.js` | `sfile` | Sfile (`sfile.co`/`sfile.mobi`): search, latest, trending, detail SHA-256, & download resolver | `normalizeSfileUrl`, `searchSfile`, `getLatest`, `getTrending`, `getDetail`, `downloadFile` |
@@ -46,6 +47,7 @@ npm install
 | `valorant.js` | `valorant` | Data Valorant lengkap: agents & abilities, weapons (damage stats & skin), maps + callouts, bundles, & rank tiers | `getAgents`, `getAgentDetail`, `getWeapons`, `getWeaponSkins`, `getMaps`, `getBundles`, `getCompetitiveTiers` |
 | `webtoon.js` | `webtoon` | Jadwal originals, ranking populer/trending, genre, pencarian, detail, & baca episode (`webtoons.com`) | `getOriginals`, `getRanking`, `getPopular`, `getTrending`, `getGenres`, `getByGenre`, `searchWebtoon`, `getDetail`, `getEpisode`, `fetchImageBuffer` |
 | `xhamster.js` | `xhamster` | Video trending, terbaru, best, kategori, pencarian, detail (MP4/HLS), & random (`xhamster.com`) | `getVideos`, `getTrending`, `getLatest`, `getBest`, `searchXhamster`, `getDetail`, `getRandom` |
+| `xmzai.js` | `xmzai` | Scraper & client XMZ AI (`ai.xemzz.web.id`): daftar model, harga token, status/config, statistik global & harian, detail model, & chat via API key | `getConfig`, `getModels`, `getModelDetail`, `getStats`, `getOverview`, `chat`, `getAccount` |
 | `xnxx.js` | `xnxx` | Video best, hits, pilihan hari ini, pencarian, tag, detail (MP4/HLS), & random (`xnxx.com`) | `getVideos`, `getBest`, `getHits`, `searchXnxx`, `getDetail`, `getRandom` |
 
 ## Cara Pakai
