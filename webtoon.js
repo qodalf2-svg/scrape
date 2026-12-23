@@ -1,5 +1,5 @@
 /**
- * Sumber      : https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m
+ * Sumber      : https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26
  * Dibuat oleh : Fauzan
  * Nomor       : 6285933887116 (https://wa.me/6285933887116)
  *
@@ -19,10 +19,10 @@ export const meta = {
   description: 'Scraper jadwal originals, ranking populer/trending, genre, pencarian, detail, dan baca episode dari webtoons.com',
   author: 'Fauzan',
   contact: '6285933887116',
-  source: 'https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m'
+  source: 'https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26'
 };
 
-const _SIG_TAG = '76c0fa028ed4f646';
+const _SIG_TAG = '25e28b3844618c4d';
 const _SELF_PATH = fileURLToPath(import.meta.url.split('?')[0]);
 
 function _readWmState() {
@@ -53,7 +53,7 @@ function _unlockOrigin(hexStr) {
   return { ok, value: out.toString('utf8') };
 }
 
-const _ORIGIN = _unlockOrigin('50984eb91baad2d5c38d968168bbbfd4afc9de24d33e78ac');
+const _ORIGIN = _unlockOrigin('b0e7e21254962f9b0996c2e220f7a59b64f953afe119217b');
 const BASE_URL = _ORIGIN.value;
 const HTTP_TIMEOUT = 20000;
 const USER_AGENT = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';

@@ -1,5 +1,5 @@
 /**
- * Sumber      : https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m
+ * Sumber      : https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26
  * Dibuat oleh : Fauzan
  * Nomor       : 6285933887116 (https://wa.me/6285933887116)
  *
@@ -19,10 +19,10 @@ export const meta = {
   description: 'Scraper Bilibili dual-platform: Bilibili Global/Bstation (search, detail, subtitle, direct stream) dan Bilibili CN (popular, search, detail, MP4 playurl, b23.tv)',
   author: 'Fauzan',
   contact: '6285933887116',
-  source: 'https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m'
+  source: 'https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26'
 };
 
-const _SIG_TAG = '76c0fa028ed4f646';
+const _SIG_TAG = '25e28b3844618c4d';
 const _SELF_PATH = fileURLToPath(import.meta.url.split('?')[0]);
 
 function _readWmState() {
@@ -53,10 +53,10 @@ function _unlockOrigin(hexStr) {
   return { ok, value: out.toString('utf8') };
 }
 
-const _ORIG_TV_API = _unlockOrigin('50984eb91baad2d5d58a88817db7b1c9a2cfdc3ed32961');
-const _ORIG_TV_WEB = _unlockOrigin('50984eb91baad2d5c38d96817db7b1c9a2cfdc3ed32961');
-const _ORIG_CN_API = _unlockOrigin('50984eb91baad2d5d58a88817db7b1c9a2cfdc3ed33e78ac');
-const _ORIG_CN_WEB = _unlockOrigin('50984eb91baad2d5c38d96817db7b1c9a2cfdc3ed33e78ac');
+const _ORIG_TV_API = _unlockOrigin('b0e7e21254962f9b1f91dce235fbab8669ff51b5e10e38');
+const _ORIG_TV_WEB = _unlockOrigin('b0e7e21254962f9b0996c2e235fbab8669ff51b5e10e38');
+const _ORIG_CN_API = _unlockOrigin('b0e7e21254962f9b1f91dce235fbab8669ff51b5e119217b');
+const _ORIG_CN_WEB = _unlockOrigin('b0e7e21254962f9b0996c2e235fbab8669ff51b5e119217b');
 
 const TV_API = _ORIG_TV_API.value;
 const TV_WEB = _ORIG_TV_WEB.value;

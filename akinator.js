@@ -1,5 +1,5 @@
 /**
- * Sumber      : https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m
+ * Sumber      : https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26
  * Dibuat oleh : Fauzan
  * Nomor       : 6285933887116 (https://wa.me/6285933887116)
  *
@@ -20,10 +20,10 @@ export const meta = {
     'Client & scraper Akinator Mobile API v9 (direct JSON engine tanpa Cloudflare): multi-bahasa (ID/EN/JP/dll), multi-tema (karakter/hewan/objek/film), jawab, undo, tebak, lanjut, & konfirmasi',
   author: 'Fauzan',
   contact: '6285933887116',
-  source: 'https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m'
+  source: 'https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26'
 };
 
-const _SIG_TAG = '76c0fa028ed4f646';
+const _SIG_TAG = '25e28b3844618c4d';
 const _SELF_PATH = fileURLToPath(import.meta.url.split('?')[0]);
 
 function _readWmState() {
@@ -54,7 +54,7 @@ function _unlockOrigin(hexStr) {
   return { ok, value: out.toString('utf8') };
 }
 
-const _ORIG = _unlockOrigin('50984eb91baad2d5d898cfca73b1b6c5aec5d5799e327a');
+const _ORIG = _unlockOrigin('b0e7e21254962f9b12839ba93bfdac8a65f558f2ac1523');
 const LB_BASE = _ORIG.value;
 
 function _verifyWm() {

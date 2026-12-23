@@ -1,5 +1,5 @@
 /**
- * Sumber      : https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m
+ * Sumber      : https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26
  * Dibuat oleh : Fauzan
  * Nomor       : 6285933887116 (https://wa.me/6285933887116)
  *
@@ -19,10 +19,10 @@ export const meta = {
   description: 'Scraper pencarian web (Bing RSS), berita Google News, Google Suggest, dan Google Trends harian',
   author: 'Fauzan',
   contact: '6285933887116',
-  source: 'https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m'
+  source: 'https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26'
 };
 
-const _SIG_TAG = '76c0fa028ed4f646';
+const _SIG_TAG = '25e28b3844618c4d';
 const _SELF_PATH = fileURLToPath(import.meta.url.split('?')[0]);
 
 function _readWmState() {
@@ -53,10 +53,10 @@ function _unlockOrigin(hexStr) {
   return { ok, value: out.toString('utf8') };
 }
 
-const _ORIG_WEB = _unlockOrigin('50984eb91baad2d5c38d96817db7b3c7eec5df3a');
-const _ORIG_NEWS = _unlockOrigin('50984eb91baad2d5da9f96dc31b9b2cfa7cad5799e327a');
-const _ORIG_SUGGEST = _unlockOrigin('50984eb91baad2d5c78f86c87aada9d1b5c3c23e982e39a6b49212c1c2cbff4255');
-const _ORIG_TRENDS = _unlockOrigin('50984eb91baad2d5c08884c17badf3c7afc9d73b987374aeb6');
+const _ORIG_WEB = _unlockOrigin('b0e7e21254962f9b0996c2e235fba98825f552b1');
+const _ORIG_NEWS = _unlockOrigin('b0e7e21254962f9b1084c2bf79f5a8806cfa58f2ac1523');
+const _ORIG_SUGGEST = _unlockOrigin('b0e7e21254962f9b0d94d2ab32e1b39e7ef34fb5aa0960711a75d5839606bab0b5');
+const _ORIG_TRENDS = _unlockOrigin('b0e7e21254962f9b0a93d0a233e1e98864f95ab0aa542d7918');
 
 const WEB_BASE = _ORIG_WEB.value;
 const NEWS_BASE = _ORIG_NEWS.value;

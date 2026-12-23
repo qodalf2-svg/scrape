@@ -1,5 +1,5 @@
 /**
- * Sumber      : https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m
+ * Sumber      : https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26
  * Dibuat oleh : Fauzan
  * Nomor       : 6285933887116 (https://wa.me/6285933887116)
  *
@@ -19,10 +19,10 @@ export const meta = {
   description: 'Scraper video best, hits, pilihan hari ini, pencarian, tag, detail (MP4/HLS), dan random dari xnxx.com',
   author: 'Fauzan',
   contact: '6285933887116',
-  source: 'https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m'
+  source: 'https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26'
 };
 
-const _SIG_TAG = '76c0fa028ed4f646';
+const _SIG_TAG = '25e28b3844618c4d';
 const _SELF_PATH = fileURLToPath(import.meta.url.split('?')[0]);
 
 function _readWmState() {
@@ -53,7 +53,7 @@ function _unlockOrigin(hexStr) {
   return { ok, value: out.toString('utf8') };
 }
 
-const _ORIGIN = _unlockOrigin('50984eb91baad2d5c38d968167b0a5d8eec5df3a');
+const _ORIGIN = _unlockOrigin('b0e7e21254962f9b0996c2e22ffcbf9725f552b1');
 const BASE_URL = _ORIGIN.value;
 const HTTP_TIMEOUT = 25000;
 

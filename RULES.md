@@ -7,7 +7,7 @@ Folder ini khusus untuk menyimpan **kode scraper mentah (standalone ESM)** yang 
 1. **Header Watermark Wajib** di paling atas file (tidak boleh dihapus/diubah):
    ```js
    /**
-    * Sumber      : https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m
+    * Sumber      : https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26
     * Dibuat oleh : Fauzan
     * Nomor       : 6285933887116 (https://wa.me/6285933887116)
     *
@@ -21,7 +21,7 @@ Folder ini khusus untuk menyimpan **kode scraper mentah (standalone ESM)** yang 
      description: '<deskripsi singkat>',
      author: 'Fauzan',
      contact: '6285933887116',
-     source: 'https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m'
+     source: 'https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26'
    };
    ```
 3. **Proteksi Anti-Hapus / Anti-Edit WM**:

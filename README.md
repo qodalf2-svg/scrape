@@ -159,7 +159,7 @@ Semua file di repository ini mengikuti standar di [`RULES.md`](./RULES.md):
 
 ## 📡 Channel & Kontak
 
-- **Channel WhatsApp**: https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m
+- **Channel WhatsApp**: https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26
 - **Kontak**: https://wa.me/6285933887116
 
 ## 📄 Lisensi

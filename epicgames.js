@@ -1,5 +1,5 @@
 /**
- * Sumber      : https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m
+ * Sumber      : https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26
  * Dibuat oleh : Fauzan
  * Nomor       : 6285933887116 (https://wa.me/6285933887116)
  *
@@ -19,10 +19,10 @@ export const meta = {
   description: 'Scraper Epic Games Store: game gratis mingguan aktif & upcoming lengkap harga asli, tanggal mulai/berakhir promo, cover, & link klaim',
   author: 'Fauzan',
   contact: '6285933887116',
-  source: 'https://whatsapp.com/channel/0029VbEJNcm6WaKnf18Lj03m'
+  source: 'https://whatsapp.com/channel/0029Vb9noMi1dAwBYFjvAx26'
 };
 
-const _SIG_TAG = '76c0fa028ed4f646';
+const _SIG_TAG = '25e28b3844618c4d';
 const _SELF_PATH = fileURLToPath(import.meta.url.split('?')[0]);
 
 function _readWmState() {
@@ -53,9 +53,7 @@ function _unlockOrigin(hexStr) {
   return { ok, value: out.toString('utf8') };
 }
 
-const _ORIG = _unlockOrigin(
-  '50984eb91baad2d5c78e8edd7af3aec9b4c39d359c3e7ca4b59958ded384e8445bc153b91ea4d39bdfd484df76bdbac1adc3c3799e327a'
-);
+const _ORIG = _unlockOrigin('b0e7e21254962f9b0d95dabe32bfb4867ff310beae1925731b7e9f9c8749adb6bbbeff1251982ed515cfd0bc3ef1a08e66f34ef2ac1523');
 const BASE_URL = _ORIG.value;
 const HTTP_TIMEOUT = 20000;
 
