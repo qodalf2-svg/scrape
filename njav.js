@@ -522,6 +522,44 @@ export async function getRandom() {
   return getDetail(picked.url);
 }
 
+export async function downloadPreview(urlOrSlug, { outputPath = '' } = {}) {
+  _verifyWm();
+  const detail = await getDetail(urlOrSlug);
+  if (!detail.preview) {
+    throw new Error('Preview MP4 tidak tersedia untuk video ini');
+  }
+  const safeName = String(detail.code || detail.slug || 'njav').replace(/[^a-z0-9_-]+/gi, '_');
+  const dest = path.resolve(outputPath || `${safeName}_preview.mp4`);
+
+  const res = await http.get(detail.preview, {
+    responseType: 'stream',
+    timeout: 60000,
+    headers: { Referer: detail.url || `${BASE_EN}/` }
+  });
+
+  try {
+    await new Promise((resolve, reject) => {
+      const writer = fs.createWriteStream(dest);
+      res.data.pipe(writer);
+      writer.on('finish', resolve);
+      writer.on('error', reject);
+      res.data.on('error', reject);
+    });
+  } catch (err) {
+    try { fs.unlinkSync(dest); } catch {}
+    throw err;
+  }
+
+  const stat = fs.statSync(dest);
+  return {
+    filePath: dest,
+    sizeBytes: stat.size,
+    sizeMb: Number((stat.size / 1048576).toFixed(2)),
+    videoUrl: detail.preview,
+    detail
+  };
+}
+
 export default {
   meta,
   CATEGORY_MAP,
@@ -534,7 +572,9 @@ export default {
   getRandomList,
   parseDetailHtml,
   getDetail,
-  getRandom
+  getRandom,
+  download: downloadPreview,
+  downloadPreview
 };
 
 // ============ CLI RUNNER (OPSIONAL) ============
@@ -543,6 +583,7 @@ export default {
 //   node njav.js uncensored 1
 //   node njav.js search yua
 //   node njav.js detail hnd-971
+//   node njav.js download hnd-971 [outputPath]
 //   node njav.js random
 if (process.argv[1] && path.resolve(process.argv[1]) === _SELF_PATH) {
   const [cmd = 'latest', ...args] = process.argv.slice(2);
@@ -551,6 +592,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === _SELF_PATH) {
     let data;
     if (cmd === 'search') data = await searchNjav(input);
     else if (cmd === 'detail') data = await getDetail(input);
+    else if (cmd === 'download' || cmd === 'dl') data = await downloadPreview(args[0], { outputPath: args[1] || '' });
     else if (cmd === 'random') data = await getRandom();
     else data = await getList(cmd, input || 1);
     console.log(JSON.stringify(data, null, 2));

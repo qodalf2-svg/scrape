@@ -37,7 +37,9 @@ const TITLE_OVERRIDES = {
   freetogame: 'FreeToGame Catalog',
   modrinth: 'Modrinth Minecraft Mods',
   speedrun: 'Speedrun.com World Records',
-  qris: 'QRIS Statis ke Dinamis'
+  qris: 'QRIS Statis ke Dinamis',
+  scanaudio: 'Scan Audio & Video (Shazam ke YouTube)',
+  mdpl3726: 'Poster 3726 MDPL Canvas'
 };
 
 function loadApiKey() {

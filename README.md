@@ -19,6 +19,7 @@ npm install
 
 | File | Nama | Deskripsi | Fungsi Utama |
 | --- | --- | --- | --- |
+| `akinator.js` | `akinator` | Client & scraper Akinator Mobile API v9 (tanpa Cloudflare): multi-bahasa (ID/EN/JP/dll), multi-tema (karakter/hewan/objek/film), jawab, undo, tebak, lanjut, & konfirmasi | `AkinatorSession`, `createSession`, `getInstances`, `resolveInstance`, `parseAnswerInput` |
 | `bilibili.js` | `bilibili` | Bilibili Global/Bstation (`bilibili.tv`) & CN (`bilibili.com`/`b23.tv`): search, popular, detail, subtitle, direct stream & download | `searchGlobal`, `getGlobalVideo`, `getPopularCN`, `searchCN`, `getDetailCN`, `resolve`, `downloadVideo`, `downloadFile` |
 | `capcut.js` | `capcut` | CapCut Template: trending, search/filter, shortlink resolver, & download video preview tanpa watermark | `resolveTemplateId`, `getTrending`, `searchTemplates`, `getDetail`, `downloadVideo`, `downloadFile` |
 | `cheapshark.js` | `cheapshark` | Tracker diskon & perbandingan harga game lintas store (Steam, Epic, GOG, Humble, Fanatical) + rekor harga termurah | `getStores`, `getDeals`, `searchGames`, `getGamePrices` |
@@ -28,8 +29,10 @@ npm install
 | `enka.js` | `enka` | Showcase Enka.Network: profil, AR/TL, Spiral Abyss, achievements, & build karakter Genshin Impact, HSR, & ZZZ | `getGenshinProfile`, `getHsrProfile`, `getZzzProfile`, `getProfile` |
 | `epicgames.js` | `epicgames` | Tracker game gratis mingguan Epic Games Store (aktif sekarang & upcoming) + harga asli, jadwal promo, & link klaim | `getFreeGames`, `getAllPromotions` |
 | `freetogame.js` | `freetogame` | Katalog database game gratis PC & Browser: filter genre/platform, pencarian, detail + minimum PC specs, & random | `getGames`, `searchGames`, `getGameDetail`, `getRandomGame` |
+| `generator-email.js` | `generator-email` | Scraper Generator.email: generate temp mail, daftar/cari domain aktif, cek inbox, dan baca isi pesan (termasuk link & OTP) dengan opsi proxy | `getDomains`, `searchDomains`, `generateEmail`, `getInbox`, `getMessage` |
 | `gsearch.js` | `gsearch` | Pencarian web (Bing RSS), berita Google News, Google Suggest, & Google Trends harian | `searchWeb`, `searchNews`, `getHeadlines`, `getSuggestions`, `getTrends`, `searchAll` |
 | `krakenfiles.js` | `krakenfiles` | Metadata file Krakenfiles, resolver direct CDN URL, & download langsung | `parseKrakenUrl`, `getDetail`, `getDownload`, `downloadFile` |
+| `mdpl3726.js` | `mdpl3726` | Pure canvas generator poster viral 3726 MDPL (1080x1440) berbasis `sharp` + SVG tanpa API luar: background Rinjani default, cutout lokal, mode 1/2 orang, & custom teks penuh | `renderMdplPoster`, `cutoutSubject`, `buildBackTextSvg`, `buildFrontTextSvg` |
 | `mediafire.js` | `mediafire` | Info file + direct download + listing folder publik MediaFire API v1.5 | `parseMediafireUrl`, `getFileDetail`, `getFolder`, `resolve`, `downloadFile` |
 | `minecraft.js` | `minecraft` | Cek status server Minecraft Java & Bedrock (MOTD/player/versi/icon), profil player UUID, & download render skin PNG | `getServerStatus`, `getPlayer`, `downloadSkinRender` |
 | `mlbb.js` | `mlbb` | Mobile Legends all-in-one: cek nickname akun (ID/Zone) + status bundle, daftar hero & skill, meta rank WR/PR/BR, & counter | `checkAccount`, `getHeroList`, `getHeroRank`, `getHeroCounters` |
@@ -41,6 +44,7 @@ npm install
 | `qris.js` | `qris` | Converter & parser QRIS statis ke dinamis (EMVCo + CRC16): baca foto QRIS, injeksi nominal & biaya admin rupiah/persen, serta render kartu QRIS dinamis | `parseQris`, `convertToDynamic`, `readQrisImage`, `generateQrImage`, `renderQrisCardSvg`, `renderQrisCardPng`, `createDynamicQris` |
 | `rednote.js` | `rednote` | RedNote / Xiaohongshu: explore feed, resolver `xhslink.com`, download foto HD & video tanpa watermark | `resolveNoteUrl`, `getExplore`, `getNote`, `downloadMedia`, `downloadFile` |
 | `roblox.js` | `roblox` | Tracker Roblox: profil user, status online, followers, grup, game, daftar gamepass, & download avatar PNG | `searchUsers`, `getUserAvatars`, `getUserProfile`, `getUserGames`, `getGameDetail`, `getGamePasses`, `downloadAvatar` |
+| `scanaudio.js` | `scanaudio` | Deteksi judul lagu dari buffer/file audio & video (Shazam WASM fingerprint + auto-ekstrak audio video + anti-429 retry + fallback deteksi lirik AI Whisper/Genius untuk cover/live) + pencarian link YouTube otomatis | `detectMediaFormat`, `extractAudioBuffer`, `fingerprintAudio`, `transcribeAudioLyrics`, `searchSongByLyrics`, `recognizeByLyrics`, `recognizeBuffer`, `recognizeFile`, `searchYouTube`, `scanAudio`, `scanAudioFile`, `scanVideo`, `scanVideoFile`, `scanMedia`, `scanMediaFile` |
 | `sfile.js` | `sfile` | Sfile (`sfile.co`/`sfile.mobi`): search, latest, trending, detail SHA-256, & download resolver | `normalizeSfileUrl`, `searchSfile`, `getLatest`, `getTrending`, `getDetail`, `downloadFile` |
 | `speedrun.js` | `speedrun` | Tracker Speedrun.com: search game, daftar kategori, World Record & leaderboard + video bukti, & profil runner | `searchGames`, `getGameCategories`, `getLeaderboard`, `getRunnerProfile` |
 | `steam.js` | `steam` | Tracker Steam Store: search game, detail harga IDR/USD & diskon, live player count, most played chart, & specials | `searchGames`, `getAppDetail`, `getPlayerCount`, `getMostPlayed`, `getFeatured` |

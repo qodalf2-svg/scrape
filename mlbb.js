@@ -97,77 +97,192 @@ function pct(val) {
   return Number(((Number(val) || 0) * 100).toFixed(2));
 }
 
+function _regionDisplayName(codeOrName) {
+  const s = String(codeOrName || '').trim();
+  if (!s) return null;
+  if (/^[A-Za-z]{2}$/.test(s)) {
+    const cc = s.toUpperCase();
+    try {
+      const name = new Intl.DisplayNames(['en'], { type: 'region' }).of(cc);
+      return { code: cc, name: name || cc, label: name && name !== cc ? `${cc} - ${name}` : cc };
+    } catch {
+      return { code: cc, name: cc, label: cc };
+    }
+  }
+  return { code: null, name: s, label: s };
+}
+
 export async function checkAccount(userId, zoneId) {
   const uid = String(userId || '').replace(/\D/g, '');
   const zid = String(zoneId || '').replace(/\D/g, '');
   if (!uid || !zid) throw new Error('User ID dan Zone ID MLBB wajib diisi (contoh: 109088431, 2558).');
 
-  // Primary: MobaPay (nickname + status limit Weekly Diamond Pass & bundle)
-  try {
-    const { data } = await http.get(`${MOBAPAY_BASE}/api/app_shop`, {
+  // Parallel multi-source:
+  // 1) MobaPay Universal (country=RU works across ALL MLBB account regions: ID, MY, SG, PH, MM, IN, BR, US, JP, RU, etc.)
+  // 2) Sacoli + Isan (ISO country code + full country name across all regions)
+  // 3) NexusLord fallback (Double Diamond 4 tiers + region + nickname)
+  const mobapayTask = http
+    .get(`${MOBAPAY_BASE}/api/app_shop`, {
       params: {
         app_id: 100000,
         game_user_key: uid,
         game_server_key: zid,
-        country: 'ID',
-        language: 'en',
-        shop_id: 1001
-      }
-    });
-    const ui = data?.data?.user_info;
-    if (ui?.code === 0 && ui?.user_name) {
-      const goods = data?.data?.shop_info?.good_list || [];
-      const findGood = (re) => goods.find((g) => re.test(g.title || ''));
-      const wdp = findGood(/Weekly Diamond Pass/i);
-      const elite = findGood(/Weekly Elite Bundle/i);
-      const epic = findGood(/Monthly Epic Bundle/i);
+        country: 'RU',
+        language: 'en'
+      },
+      headers: {
+        Origin: 'https://www.mobapay.com',
+        Referer: 'https://www.mobapay.com/'
+      },
+      timeout: 8000
+    })
+    .then((r) => r.data)
+    .catch(() => null);
 
-      return {
-        found: true,
-        source: 'mobapay',
-        userId: uid,
-        zoneId: zid,
-        nickname: String(ui.user_name).trim(),
-        bundles: {
-          weeklyDiamondPassAvailable: wdp ? !wdp.goods_limit?.reached_limit && !wdp.goods_limit?.game_limit : null,
-          weeklyEliteBundleAvailable: elite ? !elite.goods_limit?.reached_limit && !elite.goods_limit?.game_limit : null,
-          monthlyEpicBundleAvailable: epic ? !epic.goods_limit?.reached_limit && !epic.goods_limit?.game_limit : null
-        }
-      };
+  const sacoliTask = http
+    .get('https://sacoliofficial.com/api/name-check/mlbb', {
+      params: { user_id: uid, server_id: zid },
+      headers: { 'X-Custom-Token': 'sacoli-frontend' },
+      timeout: 6000
+    })
+    .then((r) => (r.data?.success ? r.data : null))
+    .catch(() => null);
+
+  const isanTask = http
+    .get('https://api.isan.eu.org/nickname/ml', {
+      params: { id: uid, zone: zid },
+      timeout: 6000
+    })
+    .then((r) => (r.data?.success ? r.data : null))
+    .catch(() => null);
+
+  const [mpRaw, sacoli, isan] = await Promise.all([mobapayTask, sacoliTask, isanTask]);
+
+  let nickname = null;
+  let source = null;
+  let doubleDiamond = null;
+  let bundles = null;
+
+  const ui = mpRaw?.data?.user_info;
+  if (ui?.code === 0 && ui?.user_name) {
+    nickname = String(ui.user_name).trim();
+    source = 'mobapay';
+    const si = mpRaw?.data?.shop_info || {};
+    const goods = Array.isArray(si.good_list) ? si.good_list : [];
+    const shelves = Array.isArray(si.shelf_location) ? si.shelf_location : [];
+    const ddShelf = shelves.find((s) => Array.isArray(s?.goods) && s.goods.length > 0);
+    if (ddShelf) {
+      doubleDiamond = ddShelf.goods.map((g) => ({
+        tier: String(g.title || '').trim(),
+        available: !g.goods_limit?.reached_limit
+      }));
     }
-  } catch {
-    // fallback ke Smile.One di bawah
-  }
-
-  // Fallback: Smile.One
-  const body = new URLSearchParams({
-    user_id: uid,
-    zone_id: zid,
-    pid: '26',
-    checkrole: '1',
-    pay_methond: '',
-    channel_method: ''
-  }).toString();
-
-  const { data } = await http.post(`${SMILE_BASE}/merchant/mobilelegends/checkrole`, body, {
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-      'X-Requested-With': 'XMLHttpRequest'
-    }
-  });
-
-  if (Number(data?.code) === 200 && data?.username) {
-    return {
-      found: true,
-      source: 'smileone',
-      userId: uid,
-      zoneId: zid,
-      nickname: decodeURIComponent(String(data.username).replace(/\+/g, ' ')).trim(),
-      bundles: null
+    const findGood = (re) => goods.find((g) => re.test(g.title || ''));
+    const wdp = findGood(/Weekly Diamond Pass/i);
+    const elite = findGood(/Weekly Elite Bundle/i);
+    const epic = findGood(/Monthly Epic Bundle/i);
+    const twilight = findGood(/Twilight Pass/i);
+    bundles = {
+      weeklyDiamondPassAvailable: wdp ? !wdp.goods_limit?.reached_limit : null,
+      weeklyEliteBundleAvailable: elite ? !elite.goods_limit?.reached_limit : null,
+      monthlyEpicBundleAvailable: epic ? !epic.goods_limit?.reached_limit : null,
+      twilightPassAvailable: twilight ? !twilight.goods_limit?.reached_limit : null
     };
   }
 
-  throw new Error(`Akun MLBB ${uid} (${zid}) tidak ditemukan.`);
+  let regCode = sacoli?.country ? String(sacoli.country).trim().toUpperCase() : null;
+  let regName = isan?.country ? String(isan.country).trim() : null;
+
+  // Fallback to NexusLord if MobaPay was rate-limited / empty doubleDiamond
+  if (!nickname || !doubleDiamond) {
+    try {
+      const { data: nx } = await http.post(
+        'https://nexuslord.com/api/storefront/mlbb-region-check',
+        { userId: uid, zoneId: zid },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: 'https://nexuslord.com',
+            Referer: 'https://nexuslord.com/region-check'
+          },
+          timeout: 8000
+        }
+      );
+      const res = nx?.result;
+      if (res?.username) {
+        if (!nickname) {
+          nickname = String(res.username).trim();
+          source = 'nexuslord';
+        }
+        if (!regCode && res.region) regCode = String(res.region).trim().toUpperCase();
+        if (!doubleDiamond && Array.isArray(res.doubleBonus) && res.doubleBonus.length > 0) {
+          doubleDiamond = res.doubleBonus.map((d) => ({
+            tier: String(d.tier || '').trim(),
+            available: Boolean(d.available)
+          }));
+        }
+      }
+    } catch {}
+  }
+
+  if (!nickname && (sacoli?.username || isan?.name)) {
+    const rawNick = isan?.name || sacoli?.username || '';
+    try {
+      nickname = decodeURIComponent(String(rawNick).replace(/\+/g, ' ')).trim();
+    } catch {
+      nickname = String(rawNick).trim();
+    }
+    source = isan?.name ? 'isan' : 'sacoli';
+  }
+
+  // Final Fallback: Smile.One
+  if (!nickname) {
+    const body = new URLSearchParams({
+      user_id: uid,
+      zone_id: zid,
+      pid: '26',
+      checkrole: '1',
+      pay_methond: '',
+      channel_method: ''
+    }).toString();
+
+    const { data } = await http.post(`${SMILE_BASE}/merchant/mobilelegends/checkrole`, body, {
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    });
+
+    if (Number(data?.code) === 200 && data?.username) {
+      nickname = decodeURIComponent(String(data.username).replace(/\+/g, ' ')).trim();
+      source = 'smileone';
+    }
+  }
+
+  if (!nickname) {
+    throw new Error(`Akun MLBB ${uid} (${zid}) tidak ditemukan.`);
+  }
+
+  const parsedReg = _regionDisplayName(regCode || regName);
+  const regionLabel =
+    regCode && regName
+      ? `${regCode} - ${regName}`
+      : parsedReg?.label || null;
+
+  return {
+    found: true,
+    source,
+    userId: uid,
+    zoneId: zid,
+    nickname,
+    region: {
+      code: regCode || parsedReg?.code || null,
+      country: regName || parsedReg?.name || null,
+      label: regionLabel
+    },
+    doubleDiamond,
+    bundles
+  };
 }
 
 export async function getHeroList({ limit = 50, page = 1, search = '' } = {}) {

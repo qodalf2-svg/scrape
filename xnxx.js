@@ -655,6 +655,48 @@ export async function getRandom(source = 'hits') {
   return getDetail(picked.url);
 }
 
+export async function downloadVideo(urlOrId, { quality = 'high', outputPath = '' } = {}) {
+  _verifyWm();
+  const detail = await getDetail(urlOrId);
+  const mp4s = (detail.streams || []).filter((s) => s.format === 'mp4' && s.url);
+  if (!mp4s.length) {
+    throw new Error('Direct MP4 tidak tersedia untuk video ini (hanya HLS stream)');
+  }
+  const reqQ = String(quality || 'high').trim().toLowerCase();
+  const picked = mp4s.find((m) => m.quality.toLowerCase() === reqQ) || mp4s[0];
+  const safeName = (detail.id || 'xnxx').replace(/[^a-z0-9_-]+/gi, '_');
+  const dest = path.resolve(outputPath || `${safeName}_${picked.quality}.mp4`);
+
+  const res = await http.get(picked.url, {
+    responseType: 'stream',
+    timeout: 180000,
+    headers: { Referer: detail.url || `${BASE_URL}/` }
+  });
+
+  try {
+    await new Promise((resolve, reject) => {
+      const writer = fs.createWriteStream(dest);
+      res.data.pipe(writer);
+      writer.on('finish', resolve);
+      writer.on('error', reject);
+      res.data.on('error', reject);
+    });
+  } catch (err) {
+    try { fs.unlinkSync(dest); } catch {}
+    throw err;
+  }
+
+  const stat = fs.statSync(dest);
+  return {
+    filePath: dest,
+    sizeBytes: stat.size,
+    sizeMb: Number((stat.size / 1048576).toFixed(2)),
+    quality: picked.quality,
+    videoUrl: picked.url,
+    detail
+  };
+}
+
 export default {
   meta,
   SORT_MAP,
@@ -670,7 +712,9 @@ export default {
   searchXnxx,
   getTags,
   getDetail,
-  getRandom
+  getRandom,
+  download: downloadVideo,
+  downloadVideo
 };
 
 // ============ CLI RUNNER (OPSIONAL) ============
@@ -681,6 +725,7 @@ export default {
 //   node xnxx.js search japanese
 //   node xnxx.js tags 50
 //   node xnxx.js detail <url / id>
+//   node xnxx.js download <url / id> [high|low] [outputPath]
 //   node xnxx.js random
 if (process.argv[1] && path.resolve(process.argv[1]) === _SELF_PATH) {
   const [cmd = 'best', ...args] = process.argv.slice(2);
@@ -690,6 +735,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === _SELF_PATH) {
     if (cmd === 'search') data = await searchXnxx(input);
     else if (cmd === 'tags') data = await getTags(input || 50);
     else if (cmd === 'detail') data = await getDetail(input);
+    else if (cmd === 'download' || cmd === 'dl') data = await downloadVideo(args[0], { quality: args[1] || 'high', outputPath: args[2] || '' });
     else if (cmd === 'random') data = await getRandom(input || 'hits');
     else data = await getVideos(cmd, input || 1);
     console.log(JSON.stringify(data, null, 2));

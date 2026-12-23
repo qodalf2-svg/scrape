@@ -601,6 +601,50 @@ export async function getRandom(source = 'best') {
   return getDetail(picked.url);
 }
 
+export async function downloadVideo(urlOrId, { quality = '', outputPath = '' } = {}) {
+  _verifyWm();
+  const detail = await getDetail(urlOrId);
+  const mp4s = detail.mp4 || detail.streams?.filter?.((s) => s.format === 'mp4') || [];
+  if (!mp4s.length) {
+    throw new Error('Direct MP4 tidak tersedia untuk video ini (hanya HLS stream)');
+  }
+  const reqQ = String(quality || '').trim().toLowerCase().replace(/p$/, '');
+  const picked = reqQ
+    ? (mp4s.find((m) => String(m.quality || '').toLowerCase().replace(/p$/, '') === reqQ) || mp4s[0])
+    : mp4s[0];
+  const safeName = String(detail.idHashSlug || detail.id || 'xhamster').replace(/[^a-z0-9_-]+/gi, '_');
+  const dest = path.resolve(outputPath || `${safeName}_${picked.quality || 'mp4'}.mp4`);
+
+  const res = await http.get(picked.url, {
+    responseType: 'stream',
+    timeout: 180000,
+    headers: { Referer: detail.url || `${BASE_URL}/` }
+  });
+
+  try {
+    await new Promise((resolve, reject) => {
+      const writer = fs.createWriteStream(dest);
+      res.data.pipe(writer);
+      writer.on('finish', resolve);
+      writer.on('error', reject);
+      res.data.on('error', reject);
+    });
+  } catch (err) {
+    try { fs.unlinkSync(dest); } catch {}
+    throw err;
+  }
+
+  const stat = fs.statSync(dest);
+  return {
+    filePath: dest,
+    sizeBytes: stat.size,
+    sizeMb: Number((stat.size / 1048576).toFixed(2)),
+    quality: picked.quality || 'mp4',
+    videoUrl: picked.url,
+    detail
+  };
+}
+
 export default {
   meta,
   SORT_MAP,
@@ -617,7 +661,9 @@ export default {
   getCategories,
   getByCategory,
   getDetail,
-  getRandom
+  getRandom,
+  download: downloadVideo,
+  downloadVideo
 };
 
 // ============ CLI RUNNER (OPSIONAL) ============
@@ -629,6 +675,7 @@ export default {
 //   node xhamster.js categories 30
 //   node xhamster.js category japanese 1
 //   node xhamster.js detail <url / id>
+//   node xhamster.js download <url / id> [quality] [outputPath]
 //   node xhamster.js random
 if (process.argv[1] && path.resolve(process.argv[1]) === _SELF_PATH) {
   const [cmd = 'trending', ...args] = process.argv.slice(2);
@@ -639,6 +686,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === _SELF_PATH) {
     else if (cmd === 'categories') data = await getCategories(input || 30);
     else if (cmd === 'category') data = await getByCategory(args[0] || '', args[1] || 1);
     else if (cmd === 'detail') data = await getDetail(input);
+    else if (cmd === 'download' || cmd === 'dl') data = await downloadVideo(args[0], { quality: args[1] || '', outputPath: args[2] || '' });
     else if (cmd === 'random') data = await getRandom(input || 'best');
     else data = await getVideos(cmd, input || 1);
     console.log(JSON.stringify(data, null, 2));

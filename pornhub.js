@@ -486,6 +486,55 @@ export async function getRandom() {
   return parseDetailResponse(res, `${BASE_URL}/video/random`);
 }
 
+export async function downloadVideo(urlOrViewkey, { quality = '', outputPath = '' } = {}) {
+  _verifyWm();
+  const detail = await getDetail(urlOrViewkey);
+  if (!detail.mp4?.length) {
+    throw new Error('Direct MP4 tidak tersedia untuk video ini (hanya HLS stream)');
+  }
+
+  const reqQ = String(quality || '').trim().toLowerCase().replace(/p$/, '');
+  let picked = detail.mp4[0];
+  if (reqQ) {
+    const match = detail.mp4.find(m => m.quality.toLowerCase().replace(/p$/, '') === reqQ);
+    if (!match) {
+      throw new Error(`Kualitas ${reqQ}p tidak tersedia. Pilihan: ${detail.mp4.map(m => m.quality).join(', ')}`);
+    }
+    picked = match;
+  }
+
+  const safeName = (detail.viewkey || detail.id || 'pornhub').replace(/[^a-z0-9_-]+/gi, '_');
+  const dest = path.resolve(outputPath || `${safeName}_${picked.quality}.mp4`);
+  const res = await http.get(picked.url, {
+    responseType: 'stream',
+    timeout: 180000,
+    headers: { Referer: detail.url || `${BASE_URL}/` }
+  });
+
+  try {
+    await new Promise((resolve, reject) => {
+      const writer = fs.createWriteStream(dest);
+      res.data.pipe(writer);
+      writer.on('finish', resolve);
+      writer.on('error', reject);
+      res.data.on('error', reject);
+    });
+  } catch (err) {
+    try { fs.unlinkSync(dest); } catch {}
+    throw err;
+  }
+
+  const stat = fs.statSync(dest);
+  return {
+    filePath: dest,
+    sizeBytes: stat.size,
+    sizeMb: Number((stat.size / 1048576).toFixed(2)),
+    quality: picked.quality,
+    videoUrl: picked.url,
+    detail
+  };
+}
+
 export default {
   meta,
   SORT_MAP,
@@ -496,7 +545,9 @@ export default {
   search: searchPornhub,
   searchPornhub,
   getDetail,
-  getRandom
+  getRandom,
+  download: downloadVideo,
+  downloadVideo
 };
 
 // ============ CLI RUNNER (OPSIONAL) ============
@@ -505,6 +556,7 @@ export default {
 //   node pornhub.js latest 1
 //   node pornhub.js search japanese
 //   node pornhub.js detail <url / viewkey>
+//   node pornhub.js download <url / viewkey> [quality] [outputPath]
 //   node pornhub.js random
 if (process.argv[1] && path.resolve(process.argv[1]) === _SELF_PATH) {
   const [cmd = 'hot', ...args] = process.argv.slice(2);
@@ -513,6 +565,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === _SELF_PATH) {
     let data;
     if (cmd === 'search') data = await searchPornhub(input);
     else if (cmd === 'detail') data = await getDetail(input);
+    else if (cmd === 'download' || cmd === 'dl') data = await downloadVideo(args[0], { quality: args[1] || '', outputPath: args[2] || '' });
     else if (cmd === 'random') data = await getRandom();
     else data = await getVideos(cmd, input || 1);
     console.log(JSON.stringify(data, null, 2));
