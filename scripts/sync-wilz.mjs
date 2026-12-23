@@ -22,6 +22,7 @@ const TITLE_OVERRIDES = {
   mediafire: 'MediaFire',
   krakenfiles: 'Krakenfiles',
   capcut: 'CapCut Template',
+  instagram: 'Instagram Downloader (No API Key)',
   rednote: 'RedNote (Xiaohongshu)',
   bilibili: 'Bilibili (Global & CN)',
   roblox: 'Roblox Profile & Gamepass',
