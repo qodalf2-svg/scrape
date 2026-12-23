@@ -1,10 +1,10 @@
 {
-  "name": "scrape",
+  "name": "kumpulan-scrape",
   "version": "1.0.0",
-  "description": "Koleksi standalone ESM scraper buatan Fauzan & Akira",
+  "description": "KumpulanScrape — Koleksi 34+ standalone ESM scraper & media toolkit siap pakai untuk Node.js, bot, & REST API",
   "type": "module",
   "license": "MIT",
-  "author": "Fauzan & Akira",
+  "author": "KumpulanScrape",
   "repository": {
     "type": "git",
     "url": "https://github.com/qodalf2-svg/scrape.git"
