@@ -141,10 +141,10 @@ npm run check
 # Tampilkan daftar semua scraper beserta export-nya
 npm run list
 
-# Upload / sinkronkan scraper ke Wilz Code (butuh WILZ_API_KEY)
-npm run wilz:sync
+# Build & deploy katalog scraper ke ZanxCode (https://zanxcode.pages.dev)
+npm run zanxcode:sync
 
-# Validasi + sync ke Wilz Code + commit & push ke GitHub sekaligus
+# Validasi + deploy ke ZanxCode + commit & push ke GitHub sekaligus
 npm run sync
 ```
 

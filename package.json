@@ -19,7 +19,7 @@
   "scripts": {
     "check": "node scripts/check.mjs",
     "list": "node scripts/list.mjs",
-    "wilz:sync": "node scripts/sync-wilz.mjs",
+    "zanxcode:sync": "npm --prefix /home/container/zanxcode run publish",
     "sync": "node scripts/publish.mjs"
   },
   "dependencies": {

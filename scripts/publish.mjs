@@ -1,13 +1,15 @@
+import fs from 'fs';
 import path from 'path';
 import { execFileSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
+const ZANXCODE_DIR = process.env.ZANXCODE_DIR || '/home/container/zanxcode';
 
 function run(cmd, args, opts = {}) {
   return execFileSync(cmd, args, {
-    cwd: ROOT_DIR,
+    cwd: opts.cwd || ROOT_DIR,
     stdio: opts.capture ? 'pipe' : 'inherit',
     encoding: 'utf8'
   });
@@ -16,32 +18,29 @@ function run(cmd, args, opts = {}) {
 function parseArgs(argv) {
   let msg = '';
   let skipGit = false;
-  let skipWilz = false;
-  const wilzArgs = [];
+  let skipWeb = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--no-git') skipGit = true;
-    else if (arg === '--no-wilz') skipWilz = true;
+    else if (arg === '--no-web' || arg === '--no-zanxcode') skipWeb = true;
     else if (arg === '-m' && argv[i + 1]) {
       msg = argv[++i];
     } else if (arg.startsWith('--msg=')) {
       msg = arg.slice(6);
-    } else {
-      wilzArgs.push(arg);
     }
   }
-  return { msg, skipGit, skipWilz, wilzArgs };
+  return { msg, skipGit, skipWeb };
 }
 
-const { msg, skipGit, skipWilz, wilzArgs } = parseArgs(process.argv.slice(2));
+const { msg, skipGit, skipWeb } = parseArgs(process.argv.slice(2));
 
 console.log('1) Validasi semua scraper...');
 run(process.execPath, ['scripts/check.mjs']);
 
-if (!skipWilz) {
-  console.log('\n2) Sinkronisasi ke Wilz Code...');
-  run(process.execPath, ['scripts/sync-wilz.mjs', ...wilzArgs]);
+if (!skipWeb && fs.existsSync(path.join(ZANXCODE_DIR, 'package.json'))) {
+  console.log('\n2) Build & deploy ke ZanxCode...');
+  run('npm', ['run', 'publish'], { cwd: ZANXCODE_DIR });
 }
 
 if (!skipGit) {
